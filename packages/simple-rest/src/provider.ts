@@ -124,12 +124,23 @@ export const dataProvider = (
     const url = `${apiUrl}/${resource}/${id}`;
 
     const { headers, method } = meta ?? {};
-    const requestMethod = (method as MethodTypesWithBody) ?? "delete";
+    const requestMethod =
+      (method as MethodTypesWithBody | "delete") ?? "delete";
 
-    const { data } = await httpClient[requestMethod](url, {
-      data: variables,
-      headers,
-    });
+    let response;
+
+    if (requestMethod === "delete") {
+      response = await httpClient.delete(url, {
+        data: variables,
+        headers,
+      });
+    } else {
+      response = await httpClient[requestMethod](url, variables, {
+        headers,
+      });
+    }
+
+    const { data } = response;
 
     return {
       data,
