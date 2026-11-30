@@ -30,6 +30,17 @@ const file = new File(
   { type: "text/csv" },
 );
 
+const fileWithTrailingLineBreak = new File(
+  [
+    `"id","title"
+"1","First"
+"2","Second"
+`,
+  ],
+  "data-with-trailing-line-break.csv",
+  { type: "text/csv" },
+);
+
 const parsedData = [
   {
     id: "35ad97dd-9379-480a-b6ac-6fc9c13e9224",
@@ -97,6 +108,48 @@ describe("useImport hook", () => {
       totalAmount: parsedData.length,
       processedAmount: 3,
     });
+  });
+
+  it("should not import an empty line at the end of a csv file", async () => {
+    const create = vi.fn(async ({ variables }: any) => ({ data: variables }));
+    const mockDataProvider = {
+      default: {
+        ...MockJSONServer.default,
+        create,
+      },
+    } as DataProviders;
+
+    const { result } = renderHook(
+      () => useImport({ batchSize: 1 }),
+      {
+        wrapper: TestWrapper({
+          dataProvider: mockDataProvider,
+          resources: [{ name: "posts" }],
+          routerProvider: mockRouterProvider({
+            pathname: "/posts",
+            resource: { name: "posts" },
+          }),
+        }),
+      },
+    );
+
+    await act(async () => {
+      await result.current.handleChange({ file: fileWithTrailingLineBreak });
+    });
+
+    expect(create).toHaveBeenCalledTimes(2);
+    expect(create).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({
+        variables: { id: "1", title: "First" },
+      }),
+    );
+    expect(create).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({
+        variables: { id: "2", title: "Second" },
+      }),
+    );
   });
 
   it("should trigger parse", async () => {
