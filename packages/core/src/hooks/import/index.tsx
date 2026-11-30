@@ -295,6 +295,7 @@ export const useImport = <
           }
         },
 
+        skipEmptyLines: true,
         ...paparseOptions,
       });
     }).then((createdValues) => {
