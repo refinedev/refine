@@ -4,6 +4,7 @@ import { LiveContext } from "@contexts/live";
 import { RefineContext } from "@contexts/refine";
 import { useInvalidate } from "@hooks/invalidate";
 import { useResourceParams } from "@hooks";
+import { useMemoized } from "@hooks/memoized";
 
 import type {
   BaseKey,
@@ -60,6 +61,10 @@ export const useResourceSubscription = ({
   const dataProviderName =
     meta?.dataProviderName ?? resource?.meta?.dataProviderName;
 
+  const memoizedParams = useMemoized(params);
+  const memoizedTypes = useMemoized(types);
+  const memoizedMeta = useMemoized(meta);
+
   useEffect(() => {
     let subscription: any;
 
@@ -86,12 +91,12 @@ export const useResourceSubscription = ({
         channel,
         params: {
           resource: resource?.name,
-          ...params,
+          ...memoizedParams,
         },
-        types,
+        types: memoizedTypes,
         callback,
         meta: {
-          ...meta,
+          ...memoizedMeta,
           dataProviderName,
         },
       });
@@ -102,5 +107,19 @@ export const useResourceSubscription = ({
         liveProvider?.unsubscribe(subscription);
       }
     };
-  }, [enabled]);
+  }, [
+    enabled,
+    channel,
+    memoizedParams,
+    memoizedTypes,
+    resource?.name,
+    liveMode,
+    liveProvider,
+    invalidate,
+    identifier,
+    dataProviderName,
+    memoizedMeta,
+    onLiveEvent,
+    onLiveEventContextCallback,
+  ]);
 };
