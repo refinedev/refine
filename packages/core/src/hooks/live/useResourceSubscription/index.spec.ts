@@ -274,4 +274,49 @@ describe("useResourceSubscription Hook", () => {
       cancelRefetch: false,
     });
   });
+
+  it("resubscribes when params.id changes", () => {
+    let counter = 0;
+
+    const liveProvider = {
+      subscribe: vi.fn(() => `subscription-${++counter}`),
+      unsubscribe: vi.fn(),
+      publish: vi.fn(),
+    };
+
+    const resources = [{ name: "posts" }];
+
+    const { rerender } = renderHook(
+      ({ id }: { id: string }) =>
+        useResourceSubscription({
+          channel: "resources/posts",
+          resource: "posts",
+          types: ["*"],
+          liveMode: "auto",
+          params: {
+            id,
+            subscriptionType: "useOne",
+          },
+        }),
+      {
+        initialProps: { id: "1" },
+        wrapper: TestWrapper({ liveProvider, resources }),
+      },
+    );
+
+    // Change the subscribed record from ID 1 to ID 2.
+    rerender({ id: "2" });
+
+    // The old subscription should be removed.
+    expect(liveProvider.unsubscribe).toHaveBeenCalledWith("subscription-1");
+
+    // A new subscription should be created.
+    expect(liveProvider.subscribe).toHaveBeenCalledTimes(2);
+
+    expect(liveProvider.subscribe).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        params: expect.objectContaining({ id: "2" }),
+      }),
+    );
+  });
 });
