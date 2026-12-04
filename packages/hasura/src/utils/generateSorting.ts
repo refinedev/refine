@@ -2,7 +2,9 @@ import type { CrudSort, CrudSorting } from "@refinedev/core";
 import setWith from "lodash/setWith";
 
 export type HasuraSortOrder = "asc" | "desc";
-export type HasuraSorting = HasuraSortOrder | { [key: string]: HasuraSorting };
+export type HasuraSorting =
+  | HasuraSortOrder
+  | { [key: string]: HasuraSorting };
 
 export type HasuraSortingType = Record<string, HasuraSorting>;
 
@@ -17,16 +19,16 @@ const generateNestedSorting = (sorter: CrudSort): HasuraSortingType => {
 
 export const generateSorting: (
   sorters: CrudSorting | undefined,
-) => HasuraSortingType | undefined = (sorters) => {
+) => HasuraSortingType[] | undefined = (sorters) => {
   if (!sorters) {
     return undefined;
   }
 
-  let mergedSorting: HasuraSortingType = {};
+  let mergedSorting: HasuraSortingType[] = [];
 
   sorters.forEach((sorter) => {
     const nestedSorting = generateNestedSorting(sorter);
-    mergedSorting = { ...mergedSorting, ...nestedSorting };
+    mergedSorting = [...mergedSorting, nestedSorting];
   });
 
   return mergedSorting;
