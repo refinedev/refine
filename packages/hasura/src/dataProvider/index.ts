@@ -161,7 +161,9 @@ const dataProvider = (
 
       const hasuraSorting = defaultNamingConvention
         ? generateSorting(sorters)
-        : upperCaseValues(camelizeKeys(generateSorting(sorters)));
+        : generateSorting(sorters)?.map((sorting) =>
+            upperCaseValues(camelizeKeys(sorting)),
+          );
 
       let hasuraFilters = generateFilters(filters, namingConvention);
       let query;

@@ -1,3 +1,4 @@
+
 import type { CrudSorting } from "@refinedev/core";
 import { generateSorting } from "../../src/utils";
 
@@ -11,15 +12,17 @@ describe("generateSorting", () => {
     },
   );
 
-  it("should return correct HasuraSortingType when sorters is provided", () => {
+  it("should return correct HasuraSortingType array when sorters is provided", () => {
     const sorters: CrudSorting = [
       { field: "name", order: "asc" },
       { field: "createdAt", order: "desc" },
     ];
-    const expectedSorting = {
-      name: "asc",
-      createdAt: "desc",
-    };
+
+    const expectedSorting = [
+      { name: "asc" },
+      { createdAt: "desc" },
+    ];
+
     expect(generateSorting(sorters)).toEqual(expectedSorting);
   });
 
@@ -28,12 +31,16 @@ describe("generateSorting", () => {
       { field: "author.name", order: "asc" },
       { field: "createdAt", order: "desc" },
     ];
-    const expectedSorting = {
-      author: {
-        name: "asc",
+
+    const expectedSorting = [
+      {
+        author: {
+          name: "asc",
+        },
       },
-      createdAt: "desc",
-    };
+      { createdAt: "desc" },
+    ];
+
     expect(generateSorting(sorters)).toEqual(expectedSorting);
   });
 
@@ -44,19 +51,26 @@ describe("generateSorting", () => {
       { field: "patient.name_and_dob", order: "asc" },
       { field: "rx_received_date", order: "desc" },
     ];
-    const result = generateSorting(sorters);
-    const expectedSorting = {
-      patient_status: {
-        title: "asc",
+
+    const expectedSorting = [
+      {
+        patient_status: {
+          title: "asc",
+        },
       },
-      insurance_status: {
-        title: "asc",
+      {
+        insurance_status: {
+          title: "asc",
+        },
       },
-      patient: {
-        name_and_dob: "asc",
+      {
+        patient: {
+          name_and_dob: "asc",
+        },
       },
-      rx_received_date: "desc",
-    };
-    expect(result).toEqual(expectedSorting);
+      { rx_received_date: "desc" },
+    ];
+
+    expect(generateSorting(sorters)).toEqual(expectedSorting);
   });
 });

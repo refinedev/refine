@@ -91,7 +91,7 @@ nock("https://flowing-mammal-24.hasura.app:443", { encodedQueryParams: true })
   .post("/v1/graphql", {
     query:
       "query ($limit: Int, $offset: Int, $order_by: [posts_order_by!], $where: posts_bool_exp) { posts (limit: $limit, offset: $offset, order_by: $order_by) { id, title } posts_aggregate (where: $where) { aggregate { count } } }",
-    variables: { limit: 10, offset: 0, order_by: { id: "asc" } },
+    variables: { limit: 10, offset: 0, order_by: [{ id: "asc" }] },
   })
   .reply(
     200,
@@ -323,7 +323,7 @@ nock("https://flowing-mammal-24.hasura.app:443", { encodedQueryParams: true })
     variables: {
       limit: 10,
       offset: 0,
-      order_by: { title: "asc" },
+      order_by: [{ title: "asc" }],
       where: {
         _and: [
           {
@@ -491,7 +491,7 @@ nock("https://ruling-redbird-23.hasura.app:443", { encodedQueryParams: true })
   .post("/v1/graphql", {
     query:
       "query ($limit: Int, $offset: Int, $orderBy: [PostsOrderBy!], $where: PostsBoolExp) { posts (limit: $limit, offset: $offset, orderBy: $orderBy) { id, title } postsAggregate (where: $where) { aggregate { count } } }",
-    variables: { limit: 10, offset: 0, orderBy: { id: "ASC" } },
+    variables: { limit: 10, offset: 0, orderBy: [{ id: "ASC" }] },
   })
   .reply(
     200,
@@ -723,7 +723,7 @@ nock("https://ruling-redbird-23.hasura.app:443", { encodedQueryParams: true })
     variables: {
       limit: 10,
       offset: 0,
-      orderBy: { title: "ASC" },
+      orderBy: [{ title: "ASC" }],
       where: {
         _and: [
           {
@@ -807,7 +807,7 @@ nock("https://flowing-mammal-24.hasura.app:443", { encodedQueryParams: true })
     variables: {
       limit: 10,
       offset: 0,
-      order_by: { title: "asc" },
+      order_by: [{ title: "asc" }],
       where: {
         _and: [
           {
@@ -898,7 +898,7 @@ nock("https://ruling-redbird-23.hasura.app:443", { encodedQueryParams: true })
     variables: {
       limit: 10,
       offset: 0,
-      orderBy: { title: "ASC" },
+      orderBy: [{ title: "ASC" }],
       where: {
         _and: [
           {
@@ -1627,7 +1627,7 @@ nock("https://flowing-mammal-24.hasura.app:443", { encodedQueryParams: true })
     variables: {
       limit: 10,
       offset: 0,
-      order_by: { title: "asc" },
+      order_by: [{ title: "asc" }],
       where: {
         _and: [
           { title: { _ilike: "%3%" } },
@@ -1710,7 +1710,7 @@ nock("https://flowing-mammal-24.hasura.app:443", { encodedQueryParams: true })
     variables: {
       limit: 10,
       offset: 0,
-      order_by: { title: "asc" },
+      order_by: [{ title: "asc" }],
       where: {
         _and: [
           { title: { _ilike: "%3%" } },
@@ -1784,7 +1784,7 @@ nock("https://flowing-mammal-24.hasura.app:443", { encodedQueryParams: true })
     variables: {
       limit: 10,
       offset: 0,
-      order_by: { title: "asc" },
+      order_by: [{ title: "asc" }],
       where: {
         _and: [
           { _not: { category: { title: { _eq: "ok" } } } },
@@ -1858,7 +1858,7 @@ nock("https://flowing-mammal-24.hasura.app:443", { encodedQueryParams: true })
     variables: {
       limit: 10,
       offset: 0,
-      order_by: { id: "desc" },
+      order_by: [{ id: "desc" }],
       where: {
         _and: [
           { title: { _ilike: "%3%" } },
@@ -1941,7 +1941,7 @@ nock("https://flowing-mammal-24.hasura.app:443", { encodedQueryParams: true })
     variables: {
       limit: 10,
       offset: 0,
-      order_by: { id: "asc" },
+      order_by: [{ id: "asc" }],
       where: {
         _and: [
           { title: { _ilike: "%3%" } },
@@ -2045,7 +2045,7 @@ nock("https://ruling-redbird-23.hasura.app:443", { encodedQueryParams: true })
     variables: {
       limit: 10,
       offset: 0,
-      orderBy: { title: "ASC" },
+      orderBy: [{ title: "ASC" }],
       where: {
         _and: [
           { title: { _ilike: "%3%" } },
@@ -2128,7 +2128,7 @@ nock("https://ruling-redbird-23.hasura.app:443", { encodedQueryParams: true })
     variables: {
       limit: 10,
       offset: 0,
-      orderBy: { title: "ASC" },
+      orderBy: [{ title: "ASC" }],
       where: {
         _and: [
           { title: { _ilike: "%3%" } },
@@ -2202,7 +2202,7 @@ nock("https://ruling-redbird-23.hasura.app:443", { encodedQueryParams: true })
     variables: {
       limit: 10,
       offset: 0,
-      orderBy: { title: "ASC" },
+      orderBy: [{ title: "ASC" }],
       where: {
         _and: [
           { _not: { category: { title: { _eq: "ok" } } } },
@@ -2276,7 +2276,7 @@ nock("https://ruling-redbird-23.hasura.app:443", { encodedQueryParams: true })
     variables: {
       limit: 10,
       offset: 0,
-      orderBy: { id: "DESC" },
+      orderBy: [{ id: "DESC" }],
       where: {
         _and: [
           { title: { _ilike: "%3%" } },
@@ -2359,7 +2359,7 @@ nock("https://ruling-redbird-23.hasura.app:443", { encodedQueryParams: true })
     variables: {
       limit: 10,
       offset: 0,
-      orderBy: { id: "ASC" },
+      orderBy: [{ id: "ASC" }],
       where: {
         _and: [
           { title: { _ilike: "%3%" } },

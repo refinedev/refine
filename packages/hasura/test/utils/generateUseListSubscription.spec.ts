@@ -1,3 +1,4 @@
+
 import type { MetaQuery, Pagination, CrudSorting } from "@refinedev/core";
 import {
   type HasuraCrudFilters,
@@ -38,7 +39,7 @@ describe("generateUseListSubscription", () => {
     expect(variables).toEqual({
       limit: 5,
       offset: 5,
-      order_by: { title: "asc" },
+      order_by: [{ title: "asc" }],
       where: { _and: [{ published: { _eq: true } }] },
     });
   });
@@ -64,7 +65,7 @@ describe("generateUseListSubscription", () => {
     });
 
     expect(variables).toEqual({
-      order_by: { title: "asc" },
+      order_by: [{ title: "asc" }],
       where: { _and: [{ published: { _eq: true } }] },
     });
   });
