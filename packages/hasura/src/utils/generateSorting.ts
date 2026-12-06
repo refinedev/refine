@@ -15,19 +15,12 @@ const generateNestedSorting = (sorter: CrudSort): HasuraSortingType => {
   };
 };
 
-export const generateSorting: (
+export const generateSorting = (
   sorters: CrudSorting | undefined,
-) => HasuraSortingType | undefined = (sorters) => {
+): HasuraSortingType[] | undefined => {
   if (!sorters) {
     return undefined;
   }
 
-  let mergedSorting: HasuraSortingType = {};
-
-  sorters.forEach((sorter) => {
-    const nestedSorting = generateNestedSorting(sorter);
-    mergedSorting = { ...mergedSorting, ...nestedSorting };
-  });
-
-  return mergedSorting;
+  return sorters.map((sorter) => generateNestedSorting(sorter));
 };
