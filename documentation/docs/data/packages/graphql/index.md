@@ -301,7 +301,7 @@ When using GraphQL there are two kinds of errors we may see. Network errors and 
 
 - **Code errors** `[Code]`: Error is when a required parameter such as a Query or a Mutation has not been provided
 - **Network errors** `[Network]`: Contains any error that would prevent making the network request.
-- **GraphQL errors** `[GraphQL]` : Any errors recevied from the errors array from the GraphQL API, converted into a string.
+- **GraphQL errors** `[GraphQL]` : Any errors received from the errors array from the GraphQL API, converted into a string.
 
 The errors are provided through the Notification provider if used or through the Refine's error handlers.
 

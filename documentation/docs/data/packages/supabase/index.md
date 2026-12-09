@@ -140,7 +140,7 @@ npm i @refinedev/supabase
 
 ### Initialize Supabase client
 
-If you head over to `src/utilty` folder, you'll see a file called `supabaseClient.ts` created by CLI. This auto-generated file contains API credentials and a function that initializes the Supabase client.
+If you head over to `src/utility` folder, you'll see a file called `supabaseClient.ts` created by CLI. This auto-generated file contains API credentials and a function that initializes the Supabase client.
 
 ```ts
 import { createClient } from "@refinedev/supabase";
