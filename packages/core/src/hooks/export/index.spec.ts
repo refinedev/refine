@@ -386,6 +386,48 @@ describe("useExport Hook", () => {
       },
     );
   });
+  it("should stop requesting pages when a page comes back empty", async () => {
+    // GIVEN a provider whose record count drops while the export is running: the first page
+    // holds two of three records, then two records are deleted, so the second page is empty
+    // and reports a total of one.
+    const pages = [
+      { data: [posts[0], posts[1]], total: 3 },
+      { data: [], total: 1 },
+    ];
+    const getListMock = vi.fn(async () => {
+      const page = pages.shift();
+      if (!page) {
+        throw new Error(
+          "getList was called after the provider ran out of records",
+        );
+      }
+      return page;
+    });
+
+    const { result } = renderHook(() => useExport(), {
+      wrapper: TestWrapper({
+        dataProvider: {
+          ...MockJSONServer.default,
+          getList: getListMock as any,
+        },
+        resources: [{ name: "posts" }],
+      }),
+    });
+
+    let resultCSV = null;
+    await act(async () => {
+      resultCSV = await result.current.triggerExport();
+    });
+
+    // THEN the export ends after the empty page, with the rows it did collect
+    expect(getListMock).toHaveBeenCalledTimes(2);
+    expect(papaparse.unparse).toHaveBeenCalledWith(
+      [posts[0], posts[1]],
+      expect.anything(),
+    );
+    expect(resultCSV).toEqual(testCsv);
+  });
+
   it("should now download when set to false", async () => {
     const { result } = renderHook(
       () =>

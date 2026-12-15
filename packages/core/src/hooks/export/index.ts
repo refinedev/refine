@@ -180,7 +180,11 @@ export const useExport = <
           preparingData = false;
         }
 
-        if (total === rawData.length) {
+        // A page that comes back empty means the provider has no more records to give: the
+        // page is past the end, or records were deleted while the export was running. Only
+        // stopping on an exact match left the loop asking for page after page once it had
+        // collected more rows than the provider's new total.
+        if (data.length === 0 || rawData.length >= total) {
           preparingData = false;
         }
       } catch (error) {
