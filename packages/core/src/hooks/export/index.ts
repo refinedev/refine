@@ -180,7 +180,7 @@ export const useExport = <
           preparingData = false;
         }
 
-        if (total === rawData.length) {
+        if (data.length === 0 || rawData.length >= total) {
           preparingData = false;
         }
       } catch (error) {

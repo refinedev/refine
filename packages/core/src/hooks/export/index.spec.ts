@@ -408,4 +408,127 @@ describe("useExport Hook", () => {
     expect(resultCSV).toEqual(testCsv);
     expect(downloadInBrowser).not.toHaveBeenCalled();
   });
+
+  it("should stop exporting when getList returns an empty page after total shrinks", async () => {
+    const getListMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        data: [{ id: 1 }, { id: 2 }],
+        total: 3,
+      })
+      .mockResolvedValueOnce({
+        data: [],
+        total: 1,
+      });
+
+    const { result } = renderHook(
+      () =>
+        useExport({
+          resource: "posts",
+          pageSize: 2,
+          download: false,
+        }),
+      {
+        wrapper: TestWrapper({
+          dataProvider: {
+            ...MockJSONServer.default,
+            getList: getListMock,
+          },
+          resources: [{ name: "posts" }],
+        }),
+      },
+    );
+
+    let resultCSV: string | undefined;
+    await act(async () => {
+      resultCSV = await result.current.triggerExport();
+    });
+
+    expect(getListMock).toHaveBeenCalledTimes(2);
+    expect(papaparse.unparse).toHaveBeenCalledWith(
+      [{ id: 1 }, { id: 2 }],
+      expect.anything(),
+    );
+    expect(resultCSV).toEqual(testCsv);
+    expect(result.current.isLoading).toBe(false);
+  });
+
+  it("should stop exporting when collected rows exceed total after records are deleted", async () => {
+    const getListMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        data: [{ id: 1 }, { id: 2 }],
+        total: 3,
+      })
+      .mockResolvedValueOnce({
+        data: [{ id: 3 }],
+        total: 2,
+      });
+
+    const { result } = renderHook(
+      () =>
+        useExport({
+          resource: "posts",
+          pageSize: 2,
+          download: false,
+        }),
+      {
+        wrapper: TestWrapper({
+          dataProvider: {
+            ...MockJSONServer.default,
+            getList: getListMock,
+          },
+          resources: [{ name: "posts" }],
+        }),
+      },
+    );
+
+    let resultCSV: string | undefined;
+    await act(async () => {
+      resultCSV = await result.current.triggerExport();
+    });
+
+    expect(getListMock).toHaveBeenCalledTimes(2);
+    expect(papaparse.unparse).toHaveBeenCalledWith(
+      [{ id: 1 }, { id: 2 }, { id: 3 }],
+      expect.anything(),
+    );
+    expect(resultCSV).toEqual(testCsv);
+    expect(result.current.isLoading).toBe(false);
+  });
+
+  it("should stop exporting if the first page is empty even when total is greater than zero", async () => {
+    const getListMock = vi.fn().mockResolvedValueOnce({
+      data: [],
+      total: 5,
+    });
+
+    const { result } = renderHook(
+      () =>
+        useExport({
+          resource: "posts",
+          pageSize: 2,
+          download: false,
+        }),
+      {
+        wrapper: TestWrapper({
+          dataProvider: {
+            ...MockJSONServer.default,
+            getList: getListMock,
+          },
+          resources: [{ name: "posts" }],
+        }),
+      },
+    );
+
+    let resultCSV: string | undefined;
+    await act(async () => {
+      resultCSV = await result.current.triggerExport();
+    });
+
+    expect(getListMock).toHaveBeenCalledTimes(1);
+    expect(papaparse.unparse).toHaveBeenCalledWith([], expect.anything());
+    expect(resultCSV).toEqual(testCsv);
+    expect(result.current.isLoading).toBe(false);
+  });
 });
