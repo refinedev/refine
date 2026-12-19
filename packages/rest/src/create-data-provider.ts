@@ -298,16 +298,28 @@ export const createDataProvider = (
               searchParams: qs.stringify(query, stringifyOptions),
             });
 
-            if (options.deleteMany.mapResponse) {
-              const data = await options.deleteMany.mapResponse(
-                response,
-                params,
-              );
+            if (response.ok) {
+              if (options.deleteMany.mapResponse) {
+                const data = await options.deleteMany.mapResponse(
+                  response,
+                  params,
+                );
 
-              return { data };
+                return { data };
+              }
+
+              return { data: undefined };
             }
 
-            return { data: undefined };
+            let error;
+
+            if (options.deleteMany.transformError) {
+              error = await options.deleteMany.transformError(response, params);
+            } else {
+              error = await response.json();
+            }
+
+            throw error;
           }
         : undefined,
       custom: async (params): Promise<CustomResponse<any>> => {
