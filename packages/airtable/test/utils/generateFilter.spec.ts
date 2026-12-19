@@ -30,4 +30,20 @@ describe("generateFilter", () => {
     const expected = 'AND(OR({name}="John",{name}="Jane"),{age}>=30)';
     expect(generateFilter(filters)).toBe(expected);
   });
+
+  it("should return a filter formula with nested 'and' filters", () => {
+    const filters: CrudFilters = [
+      {
+        operator: "and",
+        value: [
+          { field: "name", operator: "eq", value: "John" },
+          { field: "name", operator: "eq", value: "Jane" },
+        ],
+      },
+      { field: "age", operator: "gte", value: 30 },
+    ];
+
+    const expected = 'AND(AND({name}="John",{name}="Jane"),{age}>=30)';
+    expect(generateFilter(filters)).toBe(expected);
+  });
 });
