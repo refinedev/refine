@@ -41,4 +41,25 @@ describe("generateFilterFormula", () => {
 
     expect(generateFilterFormula(filters)).toEqual(expected);
   });
+
+  it("should return an AND formula for nested 'and' filters", () => {
+    const filters: CrudFilters = [
+      {
+        operator: "and",
+        value: [
+          { field: "name", operator: "eq", value: "John" },
+          { field: "age", operator: "gte", value: 30 },
+        ],
+      },
+    ];
+    const expected = [
+      [
+        "AND",
+        ["=", { field: "name" }, "John"],
+        [">=", { field: "age" }, 30],
+      ],
+    ];
+
+    expect(generateFilterFormula(filters)).toEqual(expected);
+  });
 });

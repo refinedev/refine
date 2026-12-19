@@ -10,6 +10,10 @@ export const generateFilterFormula = (filters: CrudFilters): Formula[] => {
       return ["OR", ...generateFilterFormula(value)];
     }
 
+    if (operator === "and") {
+      return ["AND", ...generateFilterFormula(value)];
+    }
+
     return generateLogicalFilterFormula(filter as LogicalFilter);
   });
 
