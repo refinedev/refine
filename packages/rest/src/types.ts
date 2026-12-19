@@ -122,6 +122,7 @@ export type CreateDataProviderOptions = {
     buildQueryParams?: BuildQueryParams<DeleteManyParams<any>>;
 
     mapResponse?: MapResponse<DeleteManyParams<any>, AnyObject | undefined>;
+    transformError?: TransformError<DeleteManyParams<any>>;
   };
   custom?: {
     buildHeaders?: BuildHeaders<CustomParams<any>>;
