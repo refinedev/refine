@@ -1,6 +1,7 @@
 import { vi } from "vitest";
 import { renderHook, waitFor } from "@testing-library/react";
 import { act } from "react";
+import qs from "qs";
 
 import { MockJSONServer, TestWrapper, mockRouterProvider } from "@test";
 
@@ -174,6 +175,42 @@ describe("useTable Hook", () => {
     expect(data?.data).toHaveLength(2);
     expect(tableResult.data).toHaveLength(2);
     expect(tableResult.total).toBe(2);
+  });
+
+  it("createLinkForSyncWithLocation should use the given pagination instead of the one in the URL", async () => {
+    const { result } = renderHook(
+      () => useTable({ resource: "posts", syncWithLocation: true }),
+      {
+        wrapper: TestWrapper({
+          dataProvider: MockJSONServer,
+          resources: [{ name: "posts" }],
+          routerProvider: mockRouterProvider({
+            resource: { name: "posts" },
+            params: { currentPage: 2, pageSize: 10, foo: "bar" },
+            fns: {
+              go: () => (config) => qs.stringify(config.query ?? {}),
+            },
+          }),
+        }),
+      },
+    );
+
+    await waitFor(() => {
+      expect(!result.current.tableQuery.isLoading).toBeTruthy();
+    });
+
+    const link = result.current.createLinkForSyncWithLocation({
+      pagination: { currentPage: 3, pageSize: 10 },
+      sorters: [],
+      filters: [],
+    });
+
+    const query = qs.parse(link);
+
+    expect(query.currentPage).toBe("3");
+    expect(query.pageSize).toBe("10");
+    // Query params not controlled by refine should be preserved.
+    expect(query.foo).toBe("bar");
   });
 
   it("should success data with resource", async () => {
