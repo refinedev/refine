@@ -21,4 +21,38 @@ describe("upperCaseValues", () => {
 
     expect(upperCaseValues(input)).toEqual(expectedOutput);
   });
+
+  it("should convert string values inside nested objects to upper case", () => {
+    const input = {
+      category: {
+        title: "asc",
+        author: {
+          name: "desc",
+        },
+      },
+      createdAt: "desc",
+    };
+
+    const expectedOutput = {
+      category: {
+        title: "ASC",
+        author: {
+          name: "DESC",
+        },
+      },
+      createdAt: "DESC",
+    };
+
+    expect(upperCaseValues(input)).toEqual(expectedOutput);
+  });
+
+  it("should keep non-string values as they are", () => {
+    const input = {
+      limit: 10,
+      published: true,
+      category: null,
+    };
+
+    expect(upperCaseValues(input)).toEqual(input);
+  });
 });
