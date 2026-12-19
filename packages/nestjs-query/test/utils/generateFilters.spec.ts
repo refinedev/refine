@@ -156,6 +156,34 @@ describe("generateFilters", () => {
       expect(result).toEqual(expected);
     });
   });
+  it("should merge filters on the same field", () => {
+    const filters: CrudFilter[] = [
+      { operator: "gte", field: "age", value: 20 },
+      { operator: "lte", field: "age", value: 30 },
+    ];
+
+    const result = generateFilters(filters as LogicalFilter[]);
+
+    expect(result).toEqual({ age: { gte: 20, lte: 30 } });
+  });
+  it("should merge multiple conditional filters", () => {
+    const filters: CrudFilter[] = [
+      {
+        operator: "and",
+        value: [{ field: "name", operator: "eq", value: "John" }],
+      },
+      {
+        operator: "and",
+        value: [{ field: "age", operator: "eq", value: 20 }],
+      },
+    ];
+
+    const result = generateFilters(filters as LogicalFilter[]);
+
+    expect(result).toEqual({
+      and: [{ name: { eq: "John" } }, { age: { eq: 20 } }],
+    });
+  });
   it("should generate filter when value is valid", () => {
     const testCases: { filters: CrudFilter[]; expected: any }[] = [
       {

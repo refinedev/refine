@@ -655,6 +655,48 @@ describe("defaultOptions.getList", () => {
       expect(result.filter).toEqual(expectedFilters);
     });
 
+    it("should merge filters on the same field", () => {
+      const params: GetListParams = {
+        resource: "blogPosts",
+        filters: [
+          { field: "price", operator: "gte", value: 10 },
+          { field: "price", operator: "lte", value: 20 },
+        ],
+      };
+
+      const expectedFilters = {
+        price: { gte: 10, lte: 20 },
+      };
+
+      const result = defaultOptions.getList.buildVariables(params);
+
+      expect(result.filter).toEqual(expectedFilters);
+    });
+
+    it("should merge multiple conditional filters", () => {
+      const params: GetListParams = {
+        resource: "blogPosts",
+        filters: [
+          {
+            operator: "and",
+            value: [{ field: "title", operator: "eq", value: "Sample Title" }],
+          },
+          {
+            operator: "and",
+            value: [{ field: "price", operator: "gt", value: 10 }],
+          },
+        ],
+      };
+
+      const expectedFilters = {
+        and: [{ title: { eq: "Sample Title" } }, { price: { gt: 10 } }],
+      };
+
+      const result = defaultOptions.getList.buildVariables(params);
+
+      expect(result.filter).toEqual(expectedFilters);
+    });
+
     it("should filter out empty arrays", () => {
       const params: GetListParams = {
         resource: "blogPosts",

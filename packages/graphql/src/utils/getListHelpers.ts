@@ -5,6 +5,7 @@ import type {
   CrudSort,
   Pagination,
 } from "@refinedev/core";
+import get from "lodash/get";
 import set from "lodash/set";
 
 export const buildSorters = (sorters: CrudSort[] = []) => {
@@ -141,15 +142,15 @@ export const buildFilters = (filters: LogicalFilter[] | CrudFilter[] = []) => {
     .map((filter: LogicalFilter | CrudFilter) => {
       if (filter.operator === "and" || filter.operator === "or") {
         return set(result, filter.operator, [
+          ...(get(result, filter.operator) ?? []),
           buildFilters(filter.value as LogicalFilter[]),
         ]);
       }
       if ("field" in filter) {
-        return set(
-          result,
-          filter.field,
-          operatorMapper(filter.operator, filter.value),
-        );
+        return set(result, filter.field, {
+          ...get(result, filter.field),
+          ...operatorMapper(filter.operator, filter.value),
+        });
       }
 
       return {};
