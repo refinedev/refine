@@ -10,6 +10,7 @@ import camelcase from "camelcase";
 import * as gql from "gql-query-builder";
 import type VariableOptions from "gql-query-builder/build/VariableOptions";
 import type { Client } from "graphql-ws";
+import get from "lodash/get";
 import set from "lodash/set";
 import { singular } from "pluralize";
 
@@ -171,15 +172,15 @@ export const generateFilters = (filters: LogicalFilter[]) => {
     .map((filter: LogicalFilter | CrudFilter) => {
       if (filter.operator === "and" || filter.operator === "or") {
         return set(result, filter.operator, [
+          ...(get(result, filter.operator) ?? []),
           generateFilters(filter.value as LogicalFilter[]),
         ]);
       }
       if ("field" in filter) {
-        return set(
-          result,
-          filter.field,
-          operatorMapper(filter.operator, filter.value),
-        );
+        return set(result, filter.field, {
+          ...get(result, filter.field),
+          ...operatorMapper(filter.operator, filter.value),
+        });
       }
       return {};
     });
