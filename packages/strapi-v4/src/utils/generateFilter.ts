@@ -32,12 +32,12 @@ const generateLogicalFilter = (filter: LogicalFilter, parent = ""): string => {
     value.map((val, index) => {
       rawQuery += `&filters${parent}${generateNestedFilterField(
         field,
-      )}[$${mappedOperator}][${index}]=${val}`;
+      )}[$${mappedOperator}][${index}]=${encodeURIComponent(val)}`;
     });
   } else {
     rawQuery += `&filters${parent}${generateNestedFilterField(
       field,
-    )}[$${mappedOperator}]=${value}`;
+    )}[$${mappedOperator}]=${encodeURIComponent(value)}`;
   }
   return rawQuery;
 };
