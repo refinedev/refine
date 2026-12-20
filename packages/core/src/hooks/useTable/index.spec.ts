@@ -177,7 +177,7 @@ describe("useTable Hook", () => {
     expect(tableResult.total).toBe(2);
   });
 
-  it("createLinkForSyncWithLocation should use the given pagination instead of the one in the URL", async () => {
+  it("uses the requested pagination and preserves unrelated URL parameters", async () => {
     const { result } = renderHook(
       () => useTable({ resource: "posts", syncWithLocation: true }),
       {
@@ -186,7 +186,7 @@ describe("useTable Hook", () => {
           resources: [{ name: "posts" }],
           routerProvider: mockRouterProvider({
             resource: { name: "posts" },
-            params: { currentPage: 2, pageSize: 10, foo: "bar" },
+            params: { currentPage: 2, current: 4, pageSize: 10, tab: "drafts" },
             fns: {
               go: () => (config) => qs.stringify(config.query ?? {}),
             },
@@ -200,17 +200,16 @@ describe("useTable Hook", () => {
     });
 
     const link = result.current.createLinkForSyncWithLocation({
-      pagination: { currentPage: 3, pageSize: 10 },
+      pagination: { currentPage: 3, pageSize: 25 },
       sorters: [],
       filters: [],
     });
 
-    const query = qs.parse(link);
-
-    expect(query.currentPage).toBe("3");
-    expect(query.pageSize).toBe("10");
-    // Query params not controlled by refine should be preserved.
-    expect(query.foo).toBe("bar");
+    expect(qs.parse(link)).toEqual({
+      currentPage: "3",
+      pageSize: "25",
+      tab: "drafts",
+    });
   });
 
   it("should success data with resource", async () => {
