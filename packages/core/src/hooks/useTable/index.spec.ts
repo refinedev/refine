@@ -1,6 +1,7 @@
 import { vi } from "vitest";
 import { renderHook, waitFor } from "@testing-library/react";
 import { act } from "react";
+import qs from "qs";
 
 import { MockJSONServer, TestWrapper, mockRouterProvider } from "@test";
 
@@ -174,6 +175,41 @@ describe("useTable Hook", () => {
     expect(data?.data).toHaveLength(2);
     expect(tableResult.data).toHaveLength(2);
     expect(tableResult.total).toBe(2);
+  });
+
+  it("uses the requested pagination and preserves unrelated URL parameters", async () => {
+    const { result } = renderHook(
+      () => useTable({ resource: "posts", syncWithLocation: true }),
+      {
+        wrapper: TestWrapper({
+          dataProvider: MockJSONServer,
+          resources: [{ name: "posts" }],
+          routerProvider: mockRouterProvider({
+            resource: { name: "posts" },
+            params: { currentPage: 2, current: 4, pageSize: 10, tab: "drafts" },
+            fns: {
+              go: () => (config) => qs.stringify(config.query ?? {}),
+            },
+          }),
+        }),
+      },
+    );
+
+    await waitFor(() => {
+      expect(!result.current.tableQuery.isLoading).toBeTruthy();
+    });
+
+    const link = result.current.createLinkForSyncWithLocation({
+      pagination: { currentPage: 3, pageSize: 25 },
+      sorters: [],
+      filters: [],
+    });
+
+    expect(qs.parse(link)).toEqual({
+      currentPage: "3",
+      pageSize: "25",
+      tab: "drafts",
+    });
   });
 
   it("should success data with resource", async () => {
