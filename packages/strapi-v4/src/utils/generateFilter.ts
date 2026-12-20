@@ -24,22 +24,15 @@ export const generateNestedFilterField = (field: string) => {
 const generateLogicalFilter = (filter: LogicalFilter, parent = ""): string => {
   const { field, operator, value } = filter;
 
-  let rawQuery = "";
-
-  const mappedOperator = mapOperator(operator);
+  const key = `&filters${parent}${generateNestedFilterField(field)}[$${mapOperator(operator)}]`;
 
   if (Array.isArray(value)) {
-    value.map((val, index) => {
-      rawQuery += `&filters${parent}${generateNestedFilterField(
-        field,
-      )}[$${mappedOperator}][${index}]=${val}`;
-    });
-  } else {
-    rawQuery += `&filters${parent}${generateNestedFilterField(
-      field,
-    )}[$${mappedOperator}]=${value}`;
+    return value
+      .map((item, index) => `${key}[${index}]=${encodeURIComponent(item)}`)
+      .join("");
   }
-  return rawQuery;
+
+  return `${key}=${encodeURIComponent(value)}`;
 };
 
 const generateConditionalFilter = (
