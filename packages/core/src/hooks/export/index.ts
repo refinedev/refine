@@ -193,36 +193,46 @@ export const useExport = <
       }
     }
 
-    // Use provided unparseConfig or create default one
-    const finalUnparseConfig: papaparse.UnparseConfig = {
-      // Default settings for better compatibility
-      quotes: true,
-      header: true,
-      ...unparseConfig,
-    };
+    try {
+      // Use provided unparseConfig or create default one
+      const finalUnparseConfig: papaparse.UnparseConfig = {
+        // Default settings for better compatibility
+        quotes: true,
+        header: true,
+        ...unparseConfig,
+      };
 
-    let csv = papaparse.unparse(
-      rawData.map(mapData as any),
-      finalUnparseConfig,
-    );
-    if (showTitle) {
-      csv = `${title}\r\n\n${csv}`;
-    }
-
-    if (typeof window !== "undefined" && csv.length > 0 && (download ?? true)) {
-      const fileExtension = useTextFile ? ".txt" : ".csv";
-      const fileType = `text/${useTextFile ? "plain" : "csv"};charset=utf8;`;
-      const downloadFilename = `${filename.replace(/ /g, "_")}${fileExtension}`;
-
-      downloadInBrowser(
-        downloadFilename,
-        `${useBom ? "\ufeff" : ""}${csv}`,
-        fileType,
+      let csv = papaparse.unparse(
+        rawData.map(mapData as any),
+        finalUnparseConfig,
       );
-    }
+      if (showTitle) {
+        csv = `${title}\r\n\n${csv}`;
+      }
 
-    setIsLoading(false);
-    return csv;
+      if (
+        typeof window !== "undefined" &&
+        csv.length > 0 &&
+        (download ?? true)
+      ) {
+        const fileExtension = useTextFile ? ".txt" : ".csv";
+        const fileType = `text/${useTextFile ? "plain" : "csv"};charset=utf8;`;
+        const downloadFilename = `${filename.replace(
+          / /g,
+          "_",
+        )}${fileExtension}`;
+
+        downloadInBrowser(
+          downloadFilename,
+          `${useBom ? "\ufeff" : ""}${csv}`,
+          fileType,
+        );
+      }
+
+      return csv;
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return {

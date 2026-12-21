@@ -408,4 +408,73 @@ describe("useExport Hook", () => {
     expect(resultCSV).toEqual(testCsv);
     expect(downloadInBrowser).not.toHaveBeenCalled();
   });
+
+  it("should reset isLoading when mapData throws", async () => {
+    const onError = vi.fn();
+    const mapError = new Error("mapData failed");
+    const { result } = renderHook(
+      () =>
+        useExport({
+          download: false,
+          onError,
+          mapData: () => {
+            throw mapError;
+          },
+        }),
+      {
+        wrapper: TestWrapper({
+          dataProvider: MockJSONServer,
+          resources: [{ name: "posts" }],
+        }),
+      },
+    );
+
+    let caughtError: unknown;
+    await act(async () => {
+      try {
+        await result.current.triggerExport();
+      } catch (error) {
+        caughtError = error;
+      }
+    });
+
+    expect(caughtError).toBe(mapError);
+    expect(result.current.isLoading).toBe(false);
+    expect(onError).not.toHaveBeenCalled();
+    expect(downloadInBrowser).not.toHaveBeenCalled();
+  });
+
+  it("should reset isLoading when downloadInBrowser throws", async () => {
+    const onError = vi.fn();
+    const downloadError = new Error("download failed");
+    vi.mocked(downloadInBrowser).mockImplementationOnce(() => {
+      throw downloadError;
+    });
+
+    const { result } = renderHook(
+      () =>
+        useExport({
+          onError,
+        }),
+      {
+        wrapper: TestWrapper({
+          dataProvider: MockJSONServer,
+          resources: [{ name: "posts" }],
+        }),
+      },
+    );
+
+    let caughtError: unknown;
+    await act(async () => {
+      try {
+        await result.current.triggerExport();
+      } catch (error) {
+        caughtError = error;
+      }
+    });
+
+    expect(caughtError).toBe(downloadError);
+    expect(result.current.isLoading).toBe(false);
+    expect(onError).not.toHaveBeenCalled();
+  });
 });
