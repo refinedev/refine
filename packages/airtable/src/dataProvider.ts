@@ -39,8 +39,8 @@ export const dataProvider = (
             isServerPaginationEnabled ? currentPage * pageSize : undefined,
           )
           .map((p) => ({
-            id: p.id,
             ...p.fields,
+            id: p.id,
           })) as any,
         total: data.length,
       };
@@ -57,8 +57,8 @@ export const dataProvider = (
         data: data
           .filter((p) => ids.includes(p.id))
           .map((p) => ({
-            id: p.id,
             ...p.fields,
+            id: p.id,
           })) as any,
       };
     },
@@ -68,8 +68,8 @@ export const dataProvider = (
 
       return {
         data: {
-          id: id,
           ...fields,
+          id,
         } as any,
       };
     },
@@ -79,8 +79,8 @@ export const dataProvider = (
 
       return {
         data: data.map((p) => ({
-          id: p.id,
           ...p.fields,
+          id: p.id,
         })) as any,
       };
     },
@@ -93,8 +93,8 @@ export const dataProvider = (
 
       return {
         data: {
-          id,
           ...fields,
+          id,
         } as any,
       };
     },
@@ -108,8 +108,8 @@ export const dataProvider = (
 
       return {
         data: data.map((p) => ({
-          id: p.id,
           ...p.fields,
+          id: p.id,
         })) as any,
       };
     },
@@ -119,8 +119,8 @@ export const dataProvider = (
 
       return {
         data: {
-          id,
           ...fields,
+          id,
         } as any,
       };
     },
@@ -130,8 +130,8 @@ export const dataProvider = (
 
       return {
         data: {
-          id,
           ...fields,
+          id,
         } as any,
       };
     },
@@ -141,8 +141,8 @@ export const dataProvider = (
 
       return {
         data: data.map((p) => ({
-          id: p.id,
           ...p.fields,
+          id: p.id,
         })) as any,
       };
     },
