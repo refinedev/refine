@@ -53,8 +53,8 @@ export const dataProvider = (
 
       return {
         data: data.map(({ $id, ...restData }: { $id: string }) => ({
-          id: $id,
           ...restData,
+          id: $id,
         })) as any,
         total,
       };
@@ -67,8 +67,8 @@ export const dataProvider = (
       );
       return {
         data: {
-          id: $id,
           ...restData,
+          id: $id,
         },
       } as any;
     },
@@ -87,8 +87,8 @@ export const dataProvider = (
 
       return {
         data: {
-          id: $id,
           ...restData,
+          id: $id,
         },
       } as any;
     },
@@ -107,8 +107,8 @@ export const dataProvider = (
 
       return {
         data: {
-          id: $id,
           ...restData,
+          id: $id,
         },
       } as any;
     },
@@ -131,8 +131,8 @@ export const dataProvider = (
 
       return {
         data: data.map(({ $id, ...restData }) => ({
-          id: $id,
           ...restData,
+          id: $id,
         })),
       } as any;
     },
@@ -162,8 +162,8 @@ export const dataProvider = (
       );
       return {
         data: data.map(({ $id, ...restData }) => ({
-          id: $id,
           ...restData,
+          id: $id,
         })),
       } as any;
     },
@@ -185,8 +185,8 @@ export const dataProvider = (
       );
       return {
         data: data.map(({ $id, ...restData }) => ({
-          id: $id,
           ...restData,
+          id: $id,
         })),
       } as any;
     },
