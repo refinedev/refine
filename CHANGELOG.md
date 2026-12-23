@@ -1,5 +1,7 @@
 # @refinedev/core
 
+This file contains historical release notes. For recent releases, see the [core package changelog](packages/core/CHANGELOG.md).
+
 ## v3.97.0
 
 ## What's Changed
