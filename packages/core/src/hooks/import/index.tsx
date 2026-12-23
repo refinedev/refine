@@ -195,109 +195,135 @@ export const useImport = <
 
   const handleChange: HandleChangeType<TVariables, TData> = ({ file }) => {
     handleCleanup();
-    return new Promise<CreatedValuesType<TVariables, TData>[]>((resolve) => {
-      setIsLoading(true);
-      papaparse.parse(file as any, {
-        complete: async ({ data }: { data: unknown[][] }) => {
-          const values = importCSVMapper(data, mapData);
+    return new Promise<CreatedValuesType<TVariables, TData>[]>(
+      (resolve, reject) => {
+        setIsLoading(true);
 
-          setTotalAmount(values.length);
+        const fail = (error: unknown) => {
+          setIsLoading(false);
+          reject(error);
+        };
 
-          if (batchSize === 1) {
-            // Create Processor Functions
-            const valueFns = values.map((value) => {
-              const fn = async () => {
-                const response = await create.mutateAsync({
-                  resource: identifier ?? "",
-                  values: value,
-                  successNotification: false,
-                  errorNotification: false,
-                  dataProviderName,
-                  meta: combinedMeta,
-                });
+        const { error: onParseError, ...restPaparseOptions } = (paparseOptions ??
+          {}) as papaparse.ParseConfig;
 
-                return { response, value };
-              };
-              return fn;
-            });
-            // Sequentially run processor functions and process resolves/rejects
-            const createdValues = await sequentialPromises(
-              valueFns,
-              ({ response, value }) => {
-                setProcessedAmount((currentAmount) => {
-                  return currentAmount + 1;
-                });
+        try {
+          papaparse.parse(file as any, {
+            error: (error: any, parsedFile: any) => {
+              try {
+                onParseError?.(error, parsedFile);
+              } finally {
+                fail(error);
+              }
+            },
+            complete: async ({ data }: { data: unknown[][] }) => {
+              try {
+                const values = importCSVMapper(data, mapData);
 
-                return {
-                  response: [response.data],
-                  type: "success",
-                  request: [value],
-                } as ImportSuccessResult<TVariables, TData>;
-              },
-              (error: HttpError, index) => {
-                return {
-                  response: [error],
-                  type: "error",
-                  request: [values[index]],
-                } as ImportErrorResult<TVariables>;
-              },
-            );
-            // Resolve with created values
-            resolve(createdValues);
-          } else {
-            // Create Chunks
-            const chunks = chunk(values, batchSize);
-            // Create Chunk Processor Functions
-            const chunkedFns = chunks.map((chunkedValues) => {
-              const fn = async () => {
-                const response = await createMany.mutateAsync({
-                  resource: identifier ?? "",
-                  values: chunkedValues,
-                  successNotification: false,
-                  errorNotification: false,
-                  dataProviderName,
-                  meta: combinedMeta,
-                });
+                setTotalAmount(values.length);
 
-                return {
-                  response,
-                  value: chunkedValues,
-                  currentBatchLength: chunkedValues.length,
-                };
-              };
+                if (batchSize === 1) {
+                  // Create Processor Functions
+                  const valueFns = values.map((value) => {
+                    const fn = async () => {
+                      const response = await create.mutateAsync({
+                        resource: identifier ?? "",
+                        values: value,
+                        successNotification: false,
+                        errorNotification: false,
+                        dataProviderName,
+                        meta: combinedMeta,
+                      });
 
-              return fn;
-            });
-            // Sequentially run chunked functions and process resolves/rejects
-            const createdValues = await sequentialPromises(
-              chunkedFns,
-              ({ response, currentBatchLength, value }) => {
-                setProcessedAmount((currentAmount) => {
-                  return currentAmount + currentBatchLength;
-                });
+                      return { response, value };
+                    };
+                    return fn;
+                  });
+                  // Sequentially run processor functions and process resolves/rejects
+                  const createdValues = await sequentialPromises(
+                    valueFns,
+                    ({ response, value }) => {
+                      setProcessedAmount((currentAmount) => {
+                        return currentAmount + 1;
+                      });
 
-                return {
-                  response: response.data,
-                  type: "success",
-                  request: value,
-                } as ImportSuccessResult<TVariables, TData>;
-              },
-              (error: HttpError, index) => {
-                return {
-                  response: [error],
-                  type: "error",
-                  request: chunks[index],
-                } as ImportErrorResult<TVariables>;
-              },
-            );
-            // resolve with all created values
-            resolve(createdValues);
-          }
-        },
+                      return {
+                        response: [response.data],
+                        type: "success",
+                        request: [value],
+                      } as ImportSuccessResult<TVariables, TData>;
+                    },
+                    (error: HttpError, index) => {
+                      return {
+                        response: [error],
+                        type: "error",
+                        request: [values[index]],
+                      } as ImportErrorResult<TVariables>;
+                    },
+                  );
+                  // Resolve with created values
+                  resolve(createdValues);
+                } else {
+                  // Create Chunks
+                  const chunks = chunk(values, batchSize);
+                  // Create Chunk Processor Functions
+                  const chunkedFns = chunks.map((chunkedValues) => {
+                    const fn = async () => {
+                      const response = await createMany.mutateAsync({
+                        resource: identifier ?? "",
+                        values: chunkedValues,
+                        successNotification: false,
+                        errorNotification: false,
+                        dataProviderName,
+                        meta: combinedMeta,
+                      });
 
-        ...paparseOptions,
-      });
-    }).then((createdValues) => {
+                      return {
+                        response,
+                        value: chunkedValues,
+                        currentBatchLength: chunkedValues.length,
+                      };
+                    };
+
+                    return fn;
+                  });
+                  // Sequentially run chunked functions and process resolves/rejects
+                  const createdValues = await sequentialPromises(
+                    chunkedFns,
+                    ({ response, currentBatchLength, value }) => {
+                      setProcessedAmount((currentAmount) => {
+                        return currentAmount + currentBatchLength;
+                      });
+
+                      return {
+                        response: response.data,
+                        type: "success",
+                        request: value,
+                      } as ImportSuccessResult<TVariables, TData>;
+                    },
+                    (error: HttpError, index) => {
+                      return {
+                        response: [error],
+                        type: "error",
+                        request: chunks[index],
+                      } as ImportErrorResult<TVariables>;
+                    },
+                  );
+                  // resolve with all created values
+                  resolve(createdValues);
+                }
+              } catch (error) {
+                fail(error);
+              }
+            },
+
+            ...restPaparseOptions,
+          });
+        } catch (error) {
+          fail(error);
+        }
+      },
+    ).then((createdValues) => {
       handleFinish(createdValues);
       return createdValues;
     });
@@ -309,7 +335,9 @@ export const useImport = <
       accept: ".csv",
       onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
         if (event.target.files && event.target.files.length > 0) {
-          handleChange({ file: event.target.files[0] });
+          handleChange({ file: event.target.files[0] }).catch((error) => {
+            console.error(error);
+          });
         }
       },
     },

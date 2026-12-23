@@ -524,4 +524,86 @@ describe("useImport hook", () => {
       });
     });
   });
+
+  describe("error handling", () => {
+    it("should reject and reset isLoading when mapData throws", async () => {
+      const onFinish = vi.fn();
+      const mapError = new Error("mapData failed");
+
+      const { result } = renderHook(
+        () =>
+          useImport({
+            mapData: () => {
+              throw mapError;
+            },
+            onFinish,
+          }),
+        {
+          wrapper: TestWrapper({
+            dataProvider: MockJSONServer,
+            resources: [{ name: "posts" }],
+            routerProvider: mockRouterProvider({
+              pathname: "/posts",
+              resource: { name: "posts" },
+            }),
+          }),
+        },
+      );
+
+      await act(async () => {
+        await expect(result.current.handleChange({ file })).rejects.toBe(
+          mapError,
+        );
+      });
+
+      await waitFor(() => {
+        expect(result.current.isLoading).toBe(false);
+      });
+      expect(onFinish).not.toHaveBeenCalled();
+    });
+
+    it("should reject and reset isLoading when papaparse invokes error callback", async () => {
+      const parseError = new Error("CSV parse failed");
+      const onParseError = vi.fn();
+      const onFinish = vi.fn();
+
+      vi.mocked(papaparse.parse).mockImplementationOnce(
+        (_input: any, config: any) => {
+          config.error(parseError, file);
+        },
+      );
+
+      const { result } = renderHook(
+        () =>
+          useImport({
+            paparseOptions: {
+              error: onParseError,
+            },
+            onFinish,
+          }),
+        {
+          wrapper: TestWrapper({
+            dataProvider: MockJSONServer,
+            resources: [{ name: "posts" }],
+            routerProvider: mockRouterProvider({
+              pathname: "/posts",
+              resource: { name: "posts" },
+            }),
+          }),
+        },
+      );
+
+      await act(async () => {
+        await expect(result.current.handleChange({ file })).rejects.toBe(
+          parseError,
+        );
+      });
+
+      await waitFor(() => {
+        expect(result.current.isLoading).toBe(false);
+      });
+      expect(onParseError).toHaveBeenCalledWith(parseError, file);
+      expect(onFinish).not.toHaveBeenCalled();
+    });
+  });
 });
