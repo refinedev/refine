@@ -98,4 +98,38 @@ describe("normalizeData", () => {
     };
     expect(normalizeData(input)).toBeNull();
   });
+
+  it("should preserve record id when attributes contain an id field", () => {
+    const input = {
+      data: [
+        {
+          id: 42,
+          attributes: {
+            id: "external-id",
+            title: "Hello",
+            category: {
+              data: {
+                id: 7,
+                attributes: {
+                  id: "external-category-id",
+                  name: "News",
+                },
+              },
+            },
+          },
+        },
+      ],
+    };
+
+    expect(normalizeData(input)).toEqual([
+      {
+        id: 42,
+        title: "Hello",
+        category: {
+          id: 7,
+          name: "News",
+        },
+      },
+    ]);
+  });
 });

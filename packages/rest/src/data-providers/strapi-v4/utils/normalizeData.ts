@@ -2,8 +2,8 @@ const flatten = (data: any) => {
   if (!data.attributes) return data;
 
   return {
-    id: data.id,
     ...data.attributes,
+    id: data.id,
   };
 };
 
