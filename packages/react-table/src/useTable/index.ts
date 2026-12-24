@@ -10,12 +10,16 @@ import {
   type useTableReturnType as useTableReturnTypeCore,
 } from "@refinedev/core";
 import {
-  useReactTable,
+  useTable as useReactTable,
+  tableFeatures,
+  columnFilteringFeature,
+  rowSortingFeature,
+  rowPaginationFeature,
+  createFilteredRowModel,
+  createSortedRowModel,
+  createPaginatedRowModel,
+  type ReactTable,
   type TableOptions,
-  type Table,
-  getCoreRowModel,
-  getSortedRowModel,
-  getFilteredRowModel,
 } from "@tanstack/react-table";
 
 import {
@@ -29,7 +33,7 @@ export type UseTableReturnType<
   TData extends BaseRecord = BaseRecord,
   TError extends HttpError = HttpError,
 > = {
-  reactTable: Table<TData>;
+  reactTable: ReactTable<typeof tableFeaturesResult, TData>;
   refineCore: useTableReturnTypeCore<TData, TError>;
 };
 
@@ -43,8 +47,22 @@ export type UseTableProps<
    * @type [`useTablePropsCore<TQueryFnData, TError>`](/docs/api-reference/core/hooks/useTable/#properties)
    */
   refineCoreProps?: useTablePropsCore<TQueryFnData, TError, TData>;
-} & Pick<TableOptions<TData>, "columns"> &
-  Partial<Omit<TableOptions<TData>, "columns">>;
+} & Pick<TableOptions<typeof tableFeaturesResult, TData>, "columns"> &
+  Partial<
+    Omit<
+      TableOptions<typeof tableFeaturesResult, TData>,
+      "columns" | "features" | "data"
+    >
+  >;
+
+const tableFeaturesResult = tableFeatures({
+  columnFilteringFeature,
+  rowSortingFeature,
+  rowPaginationFeature,
+  filteredRowModel: createFilteredRowModel(),
+  sortedRowModel: createSortedRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+});
 
 export function useTable<
   TQueryFnData extends BaseRecord = BaseRecord,
@@ -84,15 +102,9 @@ export function useTable<
     pageCount,
   } = useTableResult;
 
-  const reactTableResult = useReactTable<TData>({
+  const reactTableResult = useReactTable<typeof tableFeaturesResult, TData>({
+    features: tableFeaturesResult,
     data: data?.data ?? [],
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: isServerSideSortingEnabled
-      ? undefined
-      : getSortedRowModel(),
-    getFilteredRowModel: isServerSideFilteringEnabled
-      ? undefined
-      : getFilteredRowModel(),
     initialState: {
       pagination: {
         pageIndex: currentPage - 1,
@@ -113,10 +125,13 @@ export function useTable<
     manualSorting: isServerSideSortingEnabled,
     manualFiltering: isServerSideFilteringEnabled,
     ...rest,
-  });
+  }, (state) => ({
+    pagination: state.pagination,
+    sorting: state.sorting,
+    columnFilters: state.columnFilters,
+  }));
 
-  const { state, columns } = reactTableResult.options;
-  const { pagination, sorting, columnFilters } = state;
+  const { pagination, sorting, columnFilters } = reactTableResult.state;
 
   const { pageIndex, pageSize } = pagination ?? {};
 
@@ -173,7 +188,7 @@ export function useTable<
     if (crudFilters.length > 0 && isPaginationEnabled && !isFirstRender) {
       setCurrentPage(1);
     }
-  }, [columnFilters, columns]);
+  }, [columnFilters]);
 
   return {
     reactTable: reactTableResult,

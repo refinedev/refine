@@ -1,10 +1,11 @@
-import { type ColumnDef, ColumnFilter } from "@tanstack/react-table";
+import type { ColumnFilter } from "@tanstack/react-table";
+import type { ColumnDef } from "@tanstack/react-table";
 import { crudFiltersToColumnFilters } from ".";
 import type { CrudFilter } from "@refinedev/core";
 
 describe("crudFiltersToColumnFilters", () => {
   it("should return with ColumnFilter type", () => {
-    const columns: ColumnDef<any, any>[] = [
+    const columns: ColumnDef<any, any, any>[] = [
       {
         id: "name",
         header: "Name",
@@ -33,7 +34,7 @@ describe("crudFiltersToColumnFilters", () => {
   });
 
   it("should work with conditional filters", () => {
-    const columns: ColumnDef<any, any>[] = [
+    const columns: ColumnDef<any, any, any>[] = [
       {
         id: "name",
         header: "Name",
@@ -91,7 +92,7 @@ describe("crudFiltersToColumnFilters", () => {
   });
 
   it("should respect custom filterKey", () => {
-    const columns: ColumnDef<any, any>[] = [
+    const columns: ColumnDef<any, any, any>[] = [
       {
         id: "name",
         header: "Name",
