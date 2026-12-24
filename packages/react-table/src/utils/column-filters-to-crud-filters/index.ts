@@ -5,14 +5,14 @@ import type {
   LogicalFilter,
 } from "@refinedev/core";
 import type {
-  ColumnDef,
-  ColumnFilter,
   ColumnFiltersState,
+  ColumnFilter,
 } from "@tanstack/react-table";
+import type { ColumnDef } from "@tanstack/react-table";
 
 type Params = {
   columnFilters?: ColumnFiltersState;
-  columns: ColumnDef<any, any>[];
+  columns: readonly ColumnDef<any, any, any>[];
 };
 
 export const columnFiltersToCrudFilters = ({

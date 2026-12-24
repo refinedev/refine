@@ -40,7 +40,7 @@
     "types": "node ../shared/generate-declarations.js"
   },
   "dependencies": {
-    "@tanstack/react-table": "^8.2.6",
+    "@tanstack/react-table": "^9.3.7",
     "lodash": "^4.17.21",
     "lodash-es": "^4.17.21"
   },
@@ -61,7 +61,7 @@
   },
   "peerDependencies": {
     "@refinedev/core": "^5.0.0",
-    "@tanstack/react-table": "^8.2.6",
+    "@tanstack/react-table": "^9.3.7",
     "react": "^18.0.0 || ^19.0.0",
     "react-dom": "^18.0.0 || ^19.0.0"
   },

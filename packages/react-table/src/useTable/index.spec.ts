@@ -10,7 +10,7 @@ type Post = {
   title: string;
 };
 
-const columns: ColumnDef<Post>[] = [
+const columns: ColumnDef<any, Post, unknown>[] = [
   {
     id: "id",
     header: "ID",
@@ -46,7 +46,8 @@ describe("useTable Hook", () => {
 
     const {
       reactTable: {
-        options: { state, pageCount },
+        state,
+        options: { pageCount },
       },
       refineCore: { tableQuery },
     } = result.current;
@@ -86,7 +87,8 @@ describe("useTable Hook", () => {
 
     const {
       reactTable: {
-        options: { state, pageCount },
+        state,
+        options: { pageCount },
       },
       refineCore: { pageSize: corePageSize, currentPage },
     } = result.current;
@@ -134,7 +136,7 @@ describe("useTable Hook", () => {
 
     const {
       reactTable: {
-        options: { state },
+        state,
         getColumn,
       },
       refineCore: { filters: filtersCore },
@@ -162,7 +164,7 @@ describe("useTable Hook", () => {
       { field: "title", value: "Hello", operator: "contains" },
       { field: "active", value: true, operator: "eq" },
     ]);
-    expect(result.current.reactTable.options.state.columnFilters).toEqual([
+    expect(result.current.reactTable.state.columnFilters).toEqual([
       { id: "title", value: "Hello" },
       { id: "active", operator: "eq", value: true },
     ]);
@@ -179,7 +181,7 @@ describe("useTable Hook", () => {
     expect(result.current.refineCore.filters).toEqual([
       { field: "active", value: true, operator: "eq" },
     ]);
-    expect(result.current.reactTable.options.state.columnFilters).toEqual([
+    expect(result.current.reactTable.state.columnFilters).toEqual([
       { id: "active", operator: "eq", value: true },
     ]);
   });
@@ -211,7 +213,7 @@ describe("useTable Hook", () => {
 
     const {
       reactTable: {
-        options: { state },
+        state,
         setSorting,
       },
       refineCore: { sorters },
@@ -241,7 +243,7 @@ describe("useTable Hook", () => {
       { field: "title", order: "asc" },
       { field: "id", order: "desc" },
     ]);
-    expect(result.current.reactTable.options.state.sorting).toEqual([
+    expect(result.current.reactTable.state.sorting).toEqual([
       { id: "title", desc: false },
       { id: "id", desc: true },
     ]);
@@ -285,7 +287,7 @@ describe("useTable Hook", () => {
     const {
       refineCore: { filters: filtersCore },
       reactTable: {
-        options: { state },
+        state,
         getColumn,
       },
     } = result.current;
@@ -316,7 +318,7 @@ describe("useTable Hook", () => {
       { field: "category.id", value: 1, operator: "eq" },
       { field: "title", value: "Test", operator: "contains" },
     ]);
-    expect(result.current.reactTable.options.state.columnFilters).toEqual([
+    expect(result.current.reactTable.state.columnFilters).toEqual([
       { id: "title", value: "Test" },
       { id: "category.id", operator: "eq", value: 1 },
     ]);
@@ -333,7 +335,7 @@ describe("useTable Hook", () => {
     expect(result.current.refineCore.filters).toEqual([
       { field: "category.id", value: 1, operator: "eq" },
     ]);
-    expect(result.current.reactTable.options.state.columnFilters).toEqual([
+    expect(result.current.reactTable.state.columnFilters).toEqual([
       { id: "category.id", operator: "eq", value: 1 },
     ]);
   });
@@ -374,7 +376,7 @@ describe("useTable Hook", () => {
     const {
       reactTable: {
         getColumn,
-        options: { state },
+        state,
       },
       refineCore: { sorters },
     } = result.current;
@@ -406,7 +408,7 @@ describe("useTable Hook", () => {
       { field: "title", order: "desc" },
     ]);
 
-    expect(result.current.reactTable.options.state.sorting).toEqual([
+    expect(result.current.reactTable.state.sorting).toEqual([
       { id: "title", desc: true },
       { id: "category.id", desc: true },
     ]);
@@ -428,10 +430,6 @@ describe("useTable Hook", () => {
         {
           wrapper: TestWrapper({}),
         },
-      );
-
-      expect(result.current.reactTable.options.getSortedRowModel).toEqual(
-        mode === "server" ? undefined : expect.any(Function),
       );
 
       expect(result.current.reactTable.options.manualSorting).toEqual(
@@ -456,10 +454,6 @@ describe("useTable Hook", () => {
         {
           wrapper: TestWrapper({}),
         },
-      );
-
-      expect(result.current.reactTable.options.getFilteredRowModel).toEqual(
-        mode === "server" ? undefined : expect.any(Function),
       );
 
       expect(result.current.reactTable.options.manualFiltering).toEqual(

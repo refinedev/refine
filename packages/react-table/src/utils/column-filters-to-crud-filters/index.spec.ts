@@ -1,9 +1,10 @@
-import type { ColumnDef, ColumnFilter } from "@tanstack/react-table";
+import type { ColumnFilter } from "@tanstack/react-table";
+import type { ColumnDef } from "@tanstack/react-table";
 import { columnFiltersToCrudFilters } from ".";
 
 describe("columnFiltersToCrudFilters", () => {
   it("should return with crud filters type", () => {
-    const columns: ColumnDef<any, any>[] = [
+    const columns: ColumnDef<any, any, any>[] = [
       {
         id: "name",
         header: "Name",
@@ -32,7 +33,7 @@ describe("columnFiltersToCrudFilters", () => {
   });
 
   it("should set operator to 'in' if value is an array", () => {
-    const columns: ColumnDef<any, any>[] = [
+    const columns: ColumnDef<any, any, any>[] = [
       {
         id: "name",
         header: "Name",
@@ -61,7 +62,7 @@ describe("columnFiltersToCrudFilters", () => {
   });
 
   it("should respect filterOperator from column meta", () => {
-    const columns: ColumnDef<any, any>[] = [
+    const columns: ColumnDef<any, any, any>[] = [
       {
         id: "name",
         header: "Name",
@@ -93,7 +94,7 @@ describe("columnFiltersToCrudFilters", () => {
   });
 
   it("should transform and/or filters to conditional filters", () => {
-    const columns: ColumnDef<any, any>[] = [
+    const columns: ColumnDef<any, any, any>[] = [
       {
         id: "name",
         header: "Name",
@@ -156,7 +157,7 @@ describe("columnFiltersToCrudFilters", () => {
   });
 
   it("should respect custom filter key for conditional filters", () => {
-    const columns: ColumnDef<any, any>[] = [
+    const columns: ColumnDef<any, any, any>[] = [
       {
         id: "name",
         header: "Name",
