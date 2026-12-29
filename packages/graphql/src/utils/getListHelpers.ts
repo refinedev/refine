@@ -5,6 +5,7 @@ import type {
   CrudSort,
   Pagination,
 } from "@refinedev/core";
+import isPlainObject from "lodash/isPlainObject";
 import set from "lodash/set";
 
 export const buildSorters = (sorters: CrudSort[] = []) => {
@@ -123,6 +124,12 @@ const operatorMapper = (
   return { [operatorMap[operator]]: value };
 };
 
+// A group without any value matches every record, so it must not end up in an `or`.
+const hasValue = (value: unknown): boolean =>
+  Array.isArray(value) || isPlainObject(value)
+    ? Object.values(value as object).some(hasValue)
+    : true;
+
 export const buildFilters = (filters: LogicalFilter[] | CrudFilter[] = []) => {
   const result: { [key: string]: { [key: string]: string | number } } = {};
 
@@ -139,10 +146,20 @@ export const buildFilters = (filters: LogicalFilter[] | CrudFilter[] = []) => {
       return !(f.value == null);
     })
     .map((filter: LogicalFilter | CrudFilter) => {
-      if (filter.operator === "and" || filter.operator === "or") {
-        return set(result, filter.operator, [
+      if (filter.operator === "and") {
+        return set(result, "and", [
           buildFilters(filter.value as LogicalFilter[]),
         ]);
+      }
+      if (filter.operator === "or") {
+        // Fields inside one object are combined with AND, so each condition needs its own entry.
+        return set(
+          result,
+          "or",
+          (filter.value as LogicalFilter[])
+            .map((condition) => buildFilters([condition]))
+            .filter(hasValue),
+        );
       }
       if ("field" in filter) {
         return set(

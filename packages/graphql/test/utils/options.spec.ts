@@ -655,6 +655,118 @@ describe("defaultOptions.getList", () => {
       expect(result.filter).toEqual(expectedFilters);
     });
 
+    it("should keep or conditions on different fields separate", () => {
+      const params: GetListParams = {
+        resource: "blogPosts",
+        filters: [
+          {
+            operator: "or",
+            value: [
+              { field: "title", operator: "eq", value: "Sample Title" },
+              { field: "price", operator: "gt", value: 10 },
+            ],
+          },
+        ],
+      };
+
+      const expectedFilters = {
+        or: [{ title: { eq: "Sample Title" } }, { price: { gt: 10 } }],
+      };
+
+      const result = defaultOptions.getList.buildVariables(params);
+
+      expect(result.filter).toEqual(expectedFilters);
+    });
+
+    it("should keep or conditions on the same field separate", () => {
+      const params: GetListParams = {
+        resource: "blogPosts",
+        filters: [
+          {
+            operator: "or",
+            value: [
+              { field: "status", operator: "eq", value: "DRAFT" },
+              { field: "status", operator: "eq", value: "PUBLISHED" },
+            ],
+          },
+        ],
+      };
+
+      const expectedFilters = {
+        or: [{ status: { eq: "DRAFT" } }, { status: { eq: "PUBLISHED" } }],
+      };
+
+      const result = defaultOptions.getList.buildVariables(params);
+
+      expect(result.filter).toEqual(expectedFilters);
+    });
+
+    it("should keep nested groups of an or filter separate", () => {
+      const params: GetListParams = {
+        resource: "blogPosts",
+        filters: [
+          {
+            operator: "or",
+            value: [
+              {
+                operator: "and",
+                value: [
+                  { field: "title", operator: "eq", value: "First" },
+                  { field: "price", operator: "gt", value: 10 },
+                ],
+              },
+              {
+                operator: "and",
+                value: [
+                  { field: "title", operator: "eq", value: "Second" },
+                  { field: "price", operator: "gt", value: 20 },
+                ],
+              },
+            ],
+          },
+        ],
+      };
+
+      const expectedFilters = {
+        or: [
+          { and: [{ title: { eq: "First" }, price: { gt: 10 } }] },
+          { and: [{ title: { eq: "Second" }, price: { gt: 20 } }] },
+        ],
+      };
+
+      const result = defaultOptions.getList.buildVariables(params);
+
+      expect(result.filter).toEqual(expectedFilters);
+    });
+
+    it("should leave out or conditions without a usable value", () => {
+      const params: GetListParams = {
+        resource: "blogPosts",
+        filters: [
+          {
+            operator: "or",
+            value: [
+              { field: "id", operator: "in", value: [] },
+              {
+                operator: "and",
+                value: [{ field: "title", operator: "eq", value: undefined }],
+              },
+              { field: "id", operator: "between", value: [1] },
+              { field: "title", operator: "eq", value: "Sample Title" },
+            ],
+          },
+        ],
+      };
+
+      const expectedFilters = {
+        or: [{ title: { eq: "Sample Title" } }],
+      };
+
+      const result = defaultOptions.getList.buildVariables(params);
+
+      expect(result.filter).toEqual(expectedFilters);
+    });
+
     it("should filter out empty arrays", () => {
       const params: GetListParams = {
         resource: "blogPosts",

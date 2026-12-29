@@ -10,6 +10,7 @@ import camelcase from "camelcase";
 import * as gql from "gql-query-builder";
 import type VariableOptions from "gql-query-builder/build/VariableOptions";
 import type { Client } from "graphql-ws";
+import isPlainObject from "lodash/isPlainObject";
 import set from "lodash/set";
 import { singular } from "pluralize";
 
@@ -153,6 +154,12 @@ const operatorMapper = (
   return { [operatorMap[operator]]: value };
 };
 
+// A group without any value matches every record, so it must not end up in an `or`.
+const hasValue = (value: unknown): boolean =>
+  Array.isArray(value) || isPlainObject(value)
+    ? Object.values(value as object).some(hasValue)
+    : true;
+
 export const generateFilters = (filters: LogicalFilter[]) => {
   const result: { [key: string]: { [key: string]: string | number } } = {};
 
@@ -169,10 +176,20 @@ export const generateFilters = (filters: LogicalFilter[]) => {
       return !(f.value == null);
     })
     .map((filter: LogicalFilter | CrudFilter) => {
-      if (filter.operator === "and" || filter.operator === "or") {
-        return set(result, filter.operator, [
+      if (filter.operator === "and") {
+        return set(result, "and", [
           generateFilters(filter.value as LogicalFilter[]),
         ]);
+      }
+      if (filter.operator === "or") {
+        // Fields inside one object are combined with AND, so each condition needs its own entry.
+        return set(
+          result,
+          "or",
+          (filter.value as LogicalFilter[])
+            .map((condition) => generateFilters([condition]))
+            .filter(hasValue),
+        );
       }
       if ("field" in filter) {
         return set(
