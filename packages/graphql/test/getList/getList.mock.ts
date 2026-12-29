@@ -2857,7 +2857,9 @@ nock("https://api.nestjs-query.refine.dev:443", { encodedQueryParams: true })
     query:
       "\n  query BlogPosts($paging: OffsetPaging!, $filter: BlogPostFilter!, $sorting: [BlogPostSort!]!) {\n    blogPosts(paging: $paging, filter: $filter, sorting: $sorting) {\n      nodes {\n        id\n        title\n        status\n      }\n      totalCount\n    }\n  }\n",
     variables: {
-      filter: { or: [{ status: { eq: "PUBLISHED" } }] },
+      filter: {
+        or: [{ status: { eq: "DRAFT" } }, { status: { eq: "PUBLISHED" } }],
+      },
       paging: { limit: 10, offset: 0 },
       sorting: [],
     },

@@ -147,7 +147,79 @@ describe("generateFilters", () => {
             ],
           },
         ],
-        expected: { or: [{ name: { eq: "John" }, age: { eq: 20 } }] },
+        expected: { or: [{ name: { eq: "John" } }, { age: { eq: 20 } }] },
+      },
+    ];
+
+    testCases.forEach(({ filters, expected }) => {
+      const result = generateFilters(filters as LogicalFilter[]);
+      expect(result).toEqual(expected);
+    });
+  });
+  it("should keep every condition of an or filter", () => {
+    const testCases: { filters: CrudFilter[]; expected: any }[] = [
+      {
+        // same field
+        filters: [
+          {
+            operator: "or",
+            value: [
+              { field: "status", operator: "eq", value: "DRAFT" },
+              { field: "status", operator: "eq", value: "PUBLISHED" },
+            ],
+          },
+        ],
+        expected: {
+          or: [{ status: { eq: "DRAFT" } }, { status: { eq: "PUBLISHED" } }],
+        },
+      },
+      {
+        // nested groups
+        filters: [
+          {
+            operator: "or",
+            value: [
+              {
+                operator: "and",
+                value: [
+                  { field: "name", operator: "eq", value: "John" },
+                  { field: "age", operator: "eq", value: 20 },
+                ],
+              },
+              {
+                operator: "and",
+                value: [
+                  { field: "name", operator: "eq", value: "Jane" },
+                  { field: "age", operator: "eq", value: 30 },
+                ],
+              },
+            ],
+          },
+        ],
+        expected: {
+          or: [
+            { and: [{ name: { eq: "John" }, age: { eq: 20 } }] },
+            { and: [{ name: { eq: "Jane" }, age: { eq: 30 } }] },
+          ],
+        },
+      },
+      {
+        // conditions without a usable value are left out
+        filters: [
+          {
+            operator: "or",
+            value: [
+              { field: "id", operator: "in", value: [] },
+              {
+                operator: "and",
+                value: [{ field: "name", operator: "eq", value: undefined }],
+              },
+              { field: "id", operator: "between", value: [1] },
+              { field: "name", operator: "eq", value: "John" },
+            ],
+          },
+        ],
+        expected: { or: [{ name: { eq: "John" } }] },
       },
     ];
 
