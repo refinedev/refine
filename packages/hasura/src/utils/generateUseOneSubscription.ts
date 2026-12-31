@@ -55,7 +55,7 @@ export const generateUseOneSubscription = ({
   const { query, variables } = gql.subscription({
     operation,
     variables: {
-      id: { value: id, type: "uuid", required: true },
+      id: { value: id, type: idType, required: true },
       ...meta.variables,
     },
     fields: meta.fields,
