@@ -137,8 +137,9 @@ export const ProductList = () => {
   const { data: categories, isLoading } = useMany({
     resource: "categories",
     ids:
-      dataGridProps?.rows?.map((item) => item?.category?.id).filter(Boolean) ??
-      [],
+      dataGridProps?.rows
+        ?.map((item) => item?.category?.id)
+        .filter((id) => id !== undefined && id !== null) ?? [],
     queryOptions: {
       enabled: !!dataGridProps?.rows,
     },
