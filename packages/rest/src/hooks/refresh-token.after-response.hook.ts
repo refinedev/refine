@@ -28,32 +28,49 @@ type RefreshTokenAfterResponseHookOptions = {
  * });
  * ```
  */
-export const refreshTokenAfterResponseHook =
-  (
-    refineOptions: RefreshTokenAfterResponseHookOptions,
-  ): NonNullable<Hooks["afterResponse"]>[number] =>
-  async (request, _options, response) => {
-    if (response.status === 401) {
-      const currentRefreshToken = localStorage.getItem(
-        refineOptions.REFRESH_TOKEN_KEY,
-      );
+export const refreshTokenAfterResponseHook = (
+  refineOptions: RefreshTokenAfterResponseHookOptions,
+): NonNullable<Hooks["afterResponse"]>[number] => {
+  // Requests that get a 401 at the same time share one refresh request.
+  // Backends that rotate refresh tokens accept each refresh token only once.
+  let refreshPromise: Promise<string> | null = null;
 
-      try {
+  const refreshAccessToken = () => {
+    if (!refreshPromise) {
+      refreshPromise = (async () => {
+        const currentRefreshToken = localStorage.getItem(
+          refineOptions.REFRESH_TOKEN_KEY,
+        );
+
         const data = await ky<{ token: string; refreshToken: string }>(
           refineOptions.REFRESH_TOKEN_URL,
           {
             method: "post",
-            body: JSON.stringify({ refreshToken: currentRefreshToken }),
+            json: { refreshToken: currentRefreshToken },
           },
         ).json();
 
-        const accessToken = data.token;
-        const refreshToken = data.refreshToken;
+        localStorage.setItem(refineOptions.ACCESS_TOKEN_KEY, data.token);
+        localStorage.setItem(
+          refineOptions.REFRESH_TOKEN_KEY,
+          data.refreshToken,
+        );
 
-        localStorage.setItem(refineOptions.ACCESS_TOKEN_KEY, accessToken);
-        localStorage.setItem(refineOptions.REFRESH_TOKEN_KEY, refreshToken);
+        return data.token;
+      })().finally(() => {
+        refreshPromise = null;
+      });
+    }
 
-        request.headers.set("Authorization", `token ${accessToken}`);
+    return refreshPromise;
+  };
+
+  return async (request, _options, response) => {
+    if (response.status === 401) {
+      try {
+        const accessToken = await refreshAccessToken();
+
+        request.headers.set("Authorization", `Bearer ${accessToken}`);
 
         return ky(request);
       } catch (e) {
@@ -63,3 +80,4 @@ export const refreshTokenAfterResponseHook =
 
     return response;
   };
+};
