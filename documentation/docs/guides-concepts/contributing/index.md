@@ -96,7 +96,7 @@ pnpm test -- --scope @refinedev/antd
 
 :::simple Good to know
 
-- Refine uses [Jest](https://jestjs.io/) as the test runner and [@testing-library/react](https://testing-library.com/docs/react-testing-library/intro/) for testing React components. For E2E tests, we're using [Cypress](https://www.cypress.io).
+- Refine uses [Vitest](https://vitest.dev/) for tests in packages such as Ant Design and Mantine, and [@testing-library/react](https://testing-library.com/docs/react-testing-library/intro/) for testing React components. For E2E tests, we're using [Cypress](https://www.cypress.io).
 - We're expecting to see proper tests for each feature/bugfix you make. If you're not sure how to write tests for your feature/bugfix, please ask for help in our [community room](https://discord.gg/refine).
 
 :::
