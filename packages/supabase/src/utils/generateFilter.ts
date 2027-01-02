@@ -1,6 +1,55 @@
 import type { CrudFilter } from "@refinedev/core";
 import { mapOperator } from "./mapOperator";
 
+const escapePostgrestQuoted = (value: string): string =>
+  value.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+
+const formatPostgrestValue = (raw: unknown): string => {
+  const str = String(raw);
+  if (/[,()"\\]/.test(str)) {
+    return `"${escapePostgrestQuoted(str)}"`;
+  }
+  return str;
+};
+
+const serializeLogicalItem = (item: CrudFilter): string | undefined => {
+  if (item.operator === "or" || item.operator === "and") {
+    const children = item.value
+      .map((child) => serializeLogicalItem(child))
+      .filter((part): part is string => Boolean(part));
+    if (children.length === 0) {
+      return undefined;
+    }
+    return `${item.operator}(${children.join(",")})`;
+  }
+
+  if (!("field" in item)) {
+    return undefined;
+  }
+
+  if (item.operator === "null") {
+    return `${item.field}.is.null`;
+  }
+
+  let value: unknown = item.value;
+
+  if (item.operator === "ina" || item.operator === "nina") {
+    value = `{${item.value.map((val: any) => `"${escapePostgrestQuoted(String(val))}"`).join(",")}}`;
+  } else if (item.operator === "contains" || item.operator === "containss") {
+    value = `"%${escapePostgrestQuoted(String(value))}%"`;
+  } else if (item.operator === "startswith") {
+    value = formatPostgrestValue(`${value}%`);
+  } else if (item.operator === "endswith") {
+    value = formatPostgrestValue(`%${value}`);
+  } else if (item.operator === "in") {
+    value = `(${item.value.map((val: any) => `"${escapePostgrestQuoted(String(val))}"`).join(",")})`;
+  } else {
+    value = formatPostgrestValue(value);
+  }
+
+  return `${item.field}.${mapOperator(item.operator)}.${value}`;
+};
+
 export const generateFilter = (filter: CrudFilter, query: any) => {
   switch (filter.operator) {
     case "eq":
@@ -47,43 +96,20 @@ export const generateFilter = (filter: CrudFilter, query: any) => {
       return query.ilike(filter.field, `%${filter.value}`);
     case "or": {
       const orSyntax = filter.value
-        .map((item) => {
-          if (
-            item.operator !== "or" &&
-            item.operator !== "and" &&
-            "field" in item
-          ) {
-            let value = item.value;
-
-            if (item.operator === "ina" || item.operator === "nina") {
-              value = `{${item.value.map((val: any) => `"${val}"`).join(",")}}`;
-            }
-
-            if (item.operator === "contains" || item.operator === "containss") {
-              value = `"%${value}%"`;
-            }
-
-            if (item.operator === "startswith") {
-              value = `${value}%`;
-            }
-
-            if (item.operator === "endswith") {
-              value = `%${value}`;
-            }
-            if (item.operator === "in") {
-              value = `(${item.value.map((val: any) => `"${val}"`).join(",")})`;
-            }
-
-            return `${item.field}.${mapOperator(item.operator)}.${value}`;
-          }
-          return;
-        })
+        .map((item) => serializeLogicalItem(item))
+        .filter((part): part is string => Boolean(part))
         .join(",");
       return query.or(orSyntax);
     }
 
     case "and":
-      throw Error("Operator 'and' is not supported");
+      if (!Array.isArray(filter.value)) {
+        throw Error("Operator 'and' is not supported");
+      }
+      return filter.value.reduce(
+        (acc, item) => generateFilter(item, acc),
+        query,
+      );
     default:
       return query.filter(
         filter.field,
